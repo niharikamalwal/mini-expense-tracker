@@ -1,0 +1,34 @@
+[
+  {
+    "id": "1780771142658sm24bkzvk",
+    "amount": 2000,
+    "category": "Food",
+    "date": "2026-06-06",
+    "note": "rashan",
+    "createdAt": "2026-06-06T18:39:02.658Z"
+  },
+  {
+    "id": "1780771173342sbrlopo99",
+    "amount": 1000,
+    "category": "Transport",
+    "date": "2026-06-05",
+    "note": "taxi",
+    "createdAt": "2026-06-06T18:39:33.342Z"
+  },
+  {
+    "id": "1780771206430lkcm0omt6",
+    "amount": 500,
+    "category": "Food",
+    "date": "2026-06-03",
+    "note": "beer\n",
+    "createdAt": "2026-06-06T18:40:06.430Z"
+  },
+  {
+    "id": "1780771238482mhfd917p6",
+    "amount": 3000,
+    "category": "Entertainment",
+    "date": "2026-06-06",
+    "note": "movie ticket\n",
+    "createdAt": "2026-06-06T18:40:38.482Z"
+  }
+]
