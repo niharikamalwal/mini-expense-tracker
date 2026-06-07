@@ -5,17 +5,28 @@ const ExpenseList = ({ expenses, onEdit, onDelete }) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
     }).format(amount);
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-IN', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
+    const date = new Date(dateString);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    
+    if (date.toDateString() === today.toDateString()) {
+      return 'Today';
+    } else if (date.toDateString() === yesterday.toDateString()) {
+      return 'Yesterday';
+    } else {
+      return date.toLocaleDateString('en-IN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
   };
 
   if (expenses.length === 0) {
@@ -47,14 +58,31 @@ const ExpenseList = ({ expenses, onEdit, onDelete }) => {
           <tbody>
             {expenses.map(expense => (
               <tr key={expense.id}>
-                <td>{formatDate(expense.date)}</td>
+                <td>
+                  <strong>{formatDate(expense.date)}</strong>
+                  <br />
+                  <small style={{ fontSize: '0.7rem', color: 'var(--gray)' }}>
+                    {new Date(expense.date).toLocaleDateString()}
+                  </small>
+                </td>
                 <td>
                   <span className={`category-badge category-${expense.category.toLowerCase()}`}>
                     {expense.category}
                   </span>
                 </td>
-                <td>{expense.note || '—'}</td>
-                <td className="amount">{formatCurrency(expense.amount)}</td>
+                <td>
+                  {expense.note ? (
+                    <>
+                      <strong>{expense.note.substring(0, 30)}</strong>
+                      {expense.note.length > 30 && '...'}
+                    </>
+                  ) : (
+                    <span style={{ color: 'var(--gray)', fontStyle: 'italic' }}>No description</span>
+                  )}
+                </td>
+                <td style={{ fontWeight: 'bold', color: 'var(--primary-color)' }}>
+                  {formatCurrency(expense.amount)}
+                </td>
                 <td className="actions">
                   <button onClick={() => onEdit(expense)} className="btn-edit">
                     Edit

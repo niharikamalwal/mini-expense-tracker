@@ -3,13 +3,13 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
 const CATEGORIES = [
-  { value: 'Food', label: '🍔 Food', color: '#fed7d7' },
-  { value: 'Transport', label: '🚗 Transport', color: '#feebc8' },
-  { value: 'Bills', label: '💡 Bills', color: '#c6f6d5' },
-  { value: 'Entertainment', label: '🎬 Entertainment', color: '#bee3f8' },
-  { value: 'Shopping', label: '🛍️ Shopping', color: '#e9d8fd' },
-  { value: 'Health', label: '🏥 Health', color: '#fbb6ce' },
-  { value: 'Other', label: '📦 Other', color: '#e2e8f0' }
+  { value: 'Food', label: '🍔 Food', emoji: '🍔' },
+  { value: 'Transport', label: '🚗 Transport', emoji: '🚗' },
+  { value: 'Bills', label: '💡 Bills', emoji: '💡' },
+  { value: 'Entertainment', label: '🎬 Entertainment', emoji: '🎬' },
+  { value: 'Shopping', label: '🛍️ Shopping', emoji: '🛍️' },
+  { value: 'Health', label: '🏥 Health', emoji: '🏥' },
+  { value: 'Other', label: '📦 Other', emoji: '📦' }
 ];
 
 const ExpenseForm = ({ onSubmit, editingExpense, onCancel }) => {
@@ -38,16 +38,11 @@ const ExpenseForm = ({ onSubmit, editingExpense, onCancel }) => {
     if (!formData.amount || formData.amount <= 0) {
       newErrors.amount = 'Amount must be greater than 0';
     }
-    if (formData.amount > 999999999) {
-      newErrors.amount = 'Amount is too large';
-    }
     if (!formData.category) {
       newErrors.category = 'Please select a category';
     }
     if (!formData.date) {
       newErrors.date = 'Please select a date';
-    } else if (formData.date > new Date()) {
-      newErrors.date = 'Date cannot be in the future';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -57,10 +52,11 @@ const ExpenseForm = ({ onSubmit, editingExpense, onCancel }) => {
     e.preventDefault();
     if (validate()) {
       setIsSubmitting(true);
+      const formattedDate = formData.date.toISOString().split('T')[0];
       await onSubmit({
         amount: parseFloat(formData.amount),
         category: formData.category,
-        date: formData.date.toISOString().split('T')[0],
+        date: formattedDate,
         note: formData.note
       });
       setIsSubmitting(false);
@@ -77,10 +73,12 @@ const ExpenseForm = ({ onSubmit, editingExpense, onCancel }) => {
 
   return (
     <div className="expense-form">
-      <h2>{editingExpense ? '✏️ Edit Expense' : '➕ Add New Expense'}</h2>
+      <h2>
+        {editingExpense ? '✏️ Edit Expense' : '➕ Add New Expense'}
+      </h2>
       <form onSubmit={handleSubmit}>
         <div className="form-group">
-          <label>Amount *</label>
+          <label>💰 Amount *</label>
           <input
             type="number"
             step="0.01"
@@ -92,7 +90,7 @@ const ExpenseForm = ({ onSubmit, editingExpense, onCancel }) => {
         </div>
 
         <div className="form-group">
-          <label>Category *</label>
+          <label>📂 Category *</label>
           <select
             value={formData.category}
             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
@@ -106,11 +104,10 @@ const ExpenseForm = ({ onSubmit, editingExpense, onCancel }) => {
         </div>
 
         <div className="form-group">
-          <label>Date *</label>
+          <label>📅 Date *</label>
           <DatePicker
             selected={formData.date}
             onChange={(date) => setFormData({ ...formData, date })}
-            maxDate={new Date()}
             dateFormat="MMMM d, yyyy"
             placeholderText="Select date"
           />
@@ -118,7 +115,7 @@ const ExpenseForm = ({ onSubmit, editingExpense, onCancel }) => {
         </div>
 
         <div className="form-group">
-          <label>Note (Optional)</label>
+          <label>📝 Note (Optional)</label>
           <textarea
             value={formData.note}
             onChange={(e) => setFormData({ ...formData, note: e.target.value })}

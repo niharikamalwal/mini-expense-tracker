@@ -1,43 +1,45 @@
 import React, { useState, useEffect } from 'react';
-import ThemeSelector from './components/ThemeSelector';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import Login from './components/Login';
-import Register from './components/Register';
 import ExpenseForm from './components/ExpenseForm';
 import ExpenseList from './components/ExpenseList';
 import Summary from './components/Summary';
 import ExpenseChart from './components/ExpenseChart';
 import Filters from './components/Filters';
+import ThemeSelector from './components/ThemeSelector';
+import Toast from './components/Toast';
 import { getExpenses, createExpense, updateExpense, deleteExpense } from './services/api';
 import './styles/App.css';
 
-// This component handles the main app when logged in
-function ExpenseTrackerApp() {
+function App() {
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [editingExpense, setEditingExpense] = useState(null);
+  const [toast, setToast] = useState(null);
   const [filters, setFilters] = useState({
     category: '',
     dateRange: 'all',
     customStartDate: null,
     customEndDate: null
   });
-  const { user, logout } = useAuth();
 
   useEffect(() => {
     loadExpenses();
   }, []);
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  };
 
   const loadExpenses = async () => {
     try {
       setLoading(true);
       const data = await getExpenses();
       setExpenses(data);
-      setError(null);
+      showToast(`Loaded ${data.length} expenses`, 'success');
     } catch (err) {
-      console.error('Load error:', err);
-      setError('Failed to load expenses. Please make sure you are logged in.');
+      setError('Failed to load expenses');
+      showToast('Failed to load expenses', 'error');
     } finally {
       setLoading(false);
     }
@@ -47,9 +49,9 @@ function ExpenseTrackerApp() {
     try {
       const newExpense = await createExpense(expenseData);
       setExpenses([newExpense, ...expenses]);
+      showToast('Expense added successfully! 💰', 'success');
     } catch (err) {
-      console.error('Add error:', err);
-      setError(err.response?.data?.error || 'Failed to add expense');
+      showToast(err.response?.data?.error || 'Failed to add expense', 'error');
     }
   };
 
@@ -58,9 +60,9 @@ function ExpenseTrackerApp() {
       const updatedExpense = await updateExpense(id, expenseData);
       setExpenses(expenses.map(exp => exp.id === id ? updatedExpense : exp));
       setEditingExpense(null);
+      showToast('Expense updated successfully! ✏️', 'success');
     } catch (err) {
-      console.error('Edit error:', err);
-      setError(err.response?.data?.error || 'Failed to update expense');
+      showToast('Failed to update expense', 'error');
     }
   };
 
@@ -69,9 +71,9 @@ function ExpenseTrackerApp() {
       try {
         await deleteExpense(id);
         setExpenses(expenses.filter(exp => exp.id !== id));
+        showToast('Expense deleted successfully! 🗑️', 'success');
       } catch (err) {
-        console.error('Delete error:', err);
-        setError('Failed to delete expense');
+        showToast('Failed to delete expense', 'error');
       }
     }
   };
@@ -120,12 +122,16 @@ function ExpenseTrackerApp() {
 
   return (
     <div className="app">
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      <ThemeSelector />
       <header className="header">
         <div className="header-content">
           <h1>💰 Expense Tracker</h1>
-          <div className="user-info">
-            <span>Welcome, {user?.username}!</span>
-            <button onClick={logout} className="logout-btn">Logout</button>
+          <div className="stats-info">
+            <span data-tooltip="Total number of expenses">📊 {expenses.length} Expenses</span>
+            <button onClick={loadExpenses} className="refresh-btn">
+              🔄 Refresh
+            </button>
           </div>
         </div>
       </header>
@@ -161,35 +167,6 @@ function ExpenseTrackerApp() {
         </div>
       </div>
     </div>
-  );
-}
-
-// This component handles authentication routing
-function AppContent() {
-  const { isAuthenticated, loading } = useAuth();
-  const [showRegister, setShowRegister] = useState(false);
-
-  if (loading) {
-    return <div className="loading">Loading...</div>;
-  }
-
-  if (!isAuthenticated) {
-    return showRegister ? (
-      <Register onSwitchToLogin={() => setShowRegister(false)} />
-    ) : (
-      <Login onSwitchToRegister={() => setShowRegister(true)} />
-    );
-  }
-
-  return <ExpenseTrackerApp />;
-}
-
-// Main App component with AuthProvider
-function App() {
-  return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
   );
 }
 
